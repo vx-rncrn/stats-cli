@@ -1,7 +1,7 @@
 """Последовательное выполнение операций."""
 
-from ..factories import create_pipeline
 from ..decorators import log_calls, measure_time
+from ..factories import create_pipeline
 
 
 class Pipeline:

@@ -1,0 +1,52 @@
+"""Границы и ошибки файлов."""
+
+import pytest
+
+from statscli import Sample
+from statscli.cli import main
+
+
+@pytest.mark.parametrize("text", ["[true]", "[NaN]", "{}", '["1"]', "[null]"])
+def test_invalid(text):
+    with pytest.raises(ValueError):
+        Sample.from_json(text)
+
+
+def test_empty():
+    assert Sample([]).result("stats")["mean"] is None
+
+
+@pytest.fixture
+def folder(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    "text,out,code",
+    [
+        (None, "out", 1),
+        ("bad", "out", 3),
+        ("1", ".", 2),
+        ("1", "in.txt", 2),
+        ("", "out", 0),
+        ("1 4", "out", 0),
+    ],
+)
+def test_exit(folder, text, out, code):
+    if text is not None:
+        (folder / "in.txt").write_text(text, encoding="utf-8")
+    assert main(["-i", "in.txt", "-o", out, "-m", "stats"]) == code
+
+
+def test_log(folder, capsys):
+    (folder / "in.txt").write_text("1 3", encoding="utf-8")
+    args = ["-i", "in.txt", "-o", "out", "-m", "process", "--max", "2"]
+    assert main(args) == 0
+    assert "DEBUG" not in capsys.readouterr().err
+    assert main(args + ["-v"]) == 0
+    assert "DEBUG" in capsys.readouterr().err
+    assert (folder / "out").read_text().strip() == "[1.0]"
+    assert (folder / "data/app.log").read_text(encoding="utf-8").count(
+        "Загружено"
+    ) == 2
