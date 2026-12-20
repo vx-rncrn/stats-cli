@@ -1,16 +1,17 @@
 """Командная строка калькулятора."""
 
 import argparse
-import logging
 import json
+import logging
 import math
 from pathlib import Path
+
 from . import (
     Pipeline,
     Sample,
     __version__,
-    create_min_filter,
     create_max_filter,
+    create_min_filter,
     create_scale,
 )
 from .logger import setup_logging
