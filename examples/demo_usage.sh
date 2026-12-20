@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
-python main.py -i data/input.json -o data/output1.json -m stats
-python main.py -i data/input.txt -o data/output2.json -m process --min 0 --max 10 -v
-python main.py -i data/input.json -o data/output3.json -m stats --max 10
-python main.py -i data/input.txt -o data/output4.json -m analyze --max 10
-python main.py -i data/input.txt -o data/output5.json -m process --max 10 --scale 10
+python main.py -i data/values.txt --mode process --min-value 10 --max-value 20
+python main.py -i data/values.txt --mode analyze --outlier-threshold 50
+python main.py -i data/values.txt --mode stats
+python main.py -i data/values.txt -o data/output.json -m process --outlier-threshold 50 --normalize minmax -v
+python main.py -i data/input.json -m stats --max-value 10 --normalize zscore

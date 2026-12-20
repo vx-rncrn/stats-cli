@@ -1,15 +1,15 @@
 """Компоненты factories."""
 
 from .transformers import (
-    create_max_filter,
-    create_min_filter,
+    create_normalizer,
+    create_outlier_filter,
     create_pipeline,
-    create_scale,
+    create_range_filter,
 )
 
 __all__ = [
-    "create_max_filter",
-    "create_min_filter",
+    "create_normalizer",
+    "create_outlier_filter",
     "create_pipeline",
-    "create_scale",
+    "create_range_filter",
 ]

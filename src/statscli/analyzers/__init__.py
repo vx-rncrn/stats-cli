@@ -1,5 +1,5 @@
 """Компоненты analyzers."""
 
-from .analyzer import Sample
+from .analyzer import Dataset
 
-__all__ = ["Sample"]
+__all__ = ["Dataset"]

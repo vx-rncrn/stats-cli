@@ -3,12 +3,12 @@
 import json
 import math
 from pathlib import Path
-from statistics import median, pstdev
+from statistics import mean, median, pvariance
 
 from ..decorators import count_calls
 
 
-class Sample:
+class Dataset:
     """Набор конечных чисел с историей преобразований."""
 
     def __init__(self, values, history=()):
@@ -23,7 +23,7 @@ class Sample:
         self._history = tuple(history)
 
     @classmethod
-    def from_text(cls, text: str):
+    def from_string(cls, text: str):
         """Разбирает числа, разделённые пробелами или переносами."""
         return cls(map(float, text.split()))
 
@@ -36,17 +36,21 @@ class Sample:
         return cls(values)
 
     @classmethod
-    def from_file(cls, path: Path):
+    def from_file(cls, path: Path | str):
         """Выбирает формат по расширению."""
+        path = Path(path)
         text = path.read_text(encoding="utf-8-sig")
         if path.suffix.lower() == ".json":
             return cls.from_json(text)
         if path.suffix.lower() == ".txt":
-            return cls.from_text(text)
+            return cls.from_string(text)
         raise ValueError("Нужен файл .txt или .json")
 
     def __len__(self):
         return len(self._values)
+
+    def __getitem__(self, index):
+        return self._values[index]
 
     def __iter__(self):
         return iter(self._values)
@@ -67,16 +71,22 @@ class Sample:
         """Возвращает числа, сводку или показатели разброса."""
         if mode == "process":
             return list(self)
-        if mode == "stats":
-            return dict(
-                count=len(self),
-                minimum=min(self, default=None),
-                maximum=max(self, default=None),
-                mean=math.fsum(self) / len(self) if self else None,
-            )
+        if mode not in ("stats", "analyze"):
+            raise ValueError("Неизвестный режим")
+        low = min(self, default=None)
+        high = max(self, default=None)
+        variance = pvariance(self) if self else None
+        summary = {
+            "count": len(self),
+            "minimum": low,
+            "maximum": high,
+            "range": high - low if self else None,
+            "mean": mean(self) if self else None,
+            "median": median(self) if self else None,
+            "variance": variance,
+            "stddev": math.sqrt(variance) if self else None,
+        }
         if mode == "analyze":
-            return dict(
-                median=median(self) if self else None,
-                stddev=pstdev(self) if self else None,
-            )
-        raise ValueError("Неизвестный режим")
+            summary["values"] = list(self)
+            summary["steps"] = list(self.history())
+        return summary
