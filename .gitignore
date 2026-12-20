@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+.coverage*
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+*.log
+*.prof
+*.out
+data/output*
+build/
+dist/
