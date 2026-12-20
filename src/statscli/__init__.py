@@ -1,24 +1,24 @@
 """Калькулятор статистики."""
 
-from .analyzers import Sample
+from .analyzers import Dataset
 from .decorators import count_calls, log_calls, measure_time
 from .factories import (
-    create_max_filter,
-    create_min_filter,
+    create_normalizer,
+    create_outlier_filter,
     create_pipeline,
-    create_scale,
+    create_range_filter,
 )
 from .pipeline import Pipeline
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = [
+    "Dataset",
     "Pipeline",
-    "Sample",
     "count_calls",
-    "create_max_filter",
-    "create_min_filter",
+    "create_normalizer",
+    "create_outlier_filter",
     "create_pipeline",
-    "create_scale",
+    "create_range_filter",
     "log_calls",
     "measure_time",
 ]

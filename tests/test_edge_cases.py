@@ -2,18 +2,18 @@
 
 import pytest
 
-from statscli import Sample
+from statscli import Dataset
 from statscli.cli import main
 
 
 @pytest.mark.parametrize("text", ["[true]", "[NaN]", "{}", '["1"]', "[null]"])
 def test_invalid(text):
     with pytest.raises(ValueError):
-        Sample.from_json(text)
+        Dataset.from_json(text)
 
 
 def test_empty():
-    assert Sample([]).result("stats")["mean"] is None
+    assert Dataset([]).result("stats")["mean"] is None
 
 
 @pytest.fixture
@@ -53,7 +53,7 @@ def test_log(folder, capsys):
 
 
 @pytest.mark.parametrize(
-    "extra", [["--min", "5", "--max", "2"], ["--scale", "nan"]]
+    "extra", [["--min", "5", "--max", "2"], ["--max-value", "nan"]]
 )
 def test_bad_limit(folder, extra):
     (folder / "in.json").write_text("[1]", encoding="utf-8")
@@ -69,9 +69,54 @@ def test_unknown_format(tmp_path):
     path = tmp_path / "a.csv"
     path.touch()
     with pytest.raises(ValueError):
-        Sample.from_file(path)
+        Dataset.from_file(path)
 
 
 def test_unknown_mode():
     with pytest.raises(ValueError):
-        Sample([1]).result("bad")
+        Dataset([1]).result("bad")
+
+
+def test_all_steps(folder, capsys):
+    (folder / "in.txt").write_text("1 2 3 100", encoding="utf-8")
+    assert (
+        main(
+            [
+                "-i",
+                "in.txt",
+                "-m",
+                "process",
+                "--min-value",
+                "2",
+                "--outlier-threshold",
+                "5",
+                "--normalize",
+                "minmax",
+            ]
+        )
+        == 0
+    )
+    assert capsys.readouterr().out.strip() == "[0.0, 1.0]"
+
+
+def test_hardlink(folder):
+    source = folder / "in.txt"
+    source.write_text("12", encoding="utf-8")
+    (folder / "out").hardlink_to(source)
+    assert main(["-i", "in.txt", "-o", "out", "-m", "stats"]) == 2
+    assert source.read_text() == "12"
+
+
+def test_failed_parse_keeps_output(folder):
+    source = folder / "in.json"
+    target = folder / "out.json"
+    source.write_text("[1,", encoding="utf-8")
+    target.write_text("42", encoding="utf-8")
+    assert main(["-i", str(source), "-o", str(target), "-m", "stats"]) == 3
+    assert target.read_text() == "42"
+
+
+def test_invalid_cli_choice():
+    with pytest.raises(SystemExit) as exc:
+        main(["-i", "a.txt", "-m", "wrong"])
+    assert exc.value.code == 2
