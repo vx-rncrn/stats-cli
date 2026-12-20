@@ -83,7 +83,8 @@ def main(argv=None):
     try:
         sample = Sample.from_file(args.input)
         log.info("Загружено чисел: %d", len(sample))
-        filtered = sample(build_pipeline(args))
+        pipeline = build_pipeline(args)
+        filtered = sample(pipeline) if pipeline else sample
         if not filtered:
             log.warning("Нет чисел для расчёта")
         result = filtered.result(args.mode)

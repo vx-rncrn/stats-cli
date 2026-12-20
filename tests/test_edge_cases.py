@@ -50,3 +50,28 @@ def test_log(folder, capsys):
     assert (folder / "data/app.log").read_text(encoding="utf-8").count(
         "Загружено"
     ) == 2
+
+
+@pytest.mark.parametrize(
+    "extra", [["--min", "5", "--max", "2"], ["--scale", "nan"]]
+)
+def test_bad_limit(folder, extra):
+    (folder / "in.json").write_text("[1]", encoding="utf-8")
+    assert main(["-i", "in.json", "-o", "out", "-m", "stats", *extra]) == 3
+
+
+def test_log_error(folder):
+    (folder / "data").touch()
+    assert main(["-i", "in.txt", "-o", "out", "-m", "stats"]) == 2
+
+
+def test_unknown_format(tmp_path):
+    path = tmp_path / "a.csv"
+    path.touch()
+    with pytest.raises(ValueError):
+        Sample.from_file(path)
+
+
+def test_unknown_mode():
+    with pytest.raises(ValueError):
+        Sample([1]).result("bad")
