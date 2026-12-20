@@ -10,7 +10,7 @@
 | Группа | ИТ-3 |
 | Репозиторий | https://github.com/vx-rncrn/stats-cli |
 | Дата проверки | 20.12.2026 |
-| Дата сдачи | Пока не указана |
+| Дата сдачи | 21.12.2026 |
 | Версия | 1.1.0 |
 
 ## 2. Описание предметной области
@@ -43,18 +43,48 @@ TXT удобен для ручного ввода по строкам. JSON со
 
 ```text
 stats-cli/
-├── main.py, benchmark.py
-├── README.md, REPORT.md, LICENSE, requirements.txt, pyproject.toml
-├── data/ (values.txt, input.txt, input.json)
-├── examples/demo_usage.sh
-├── src/statscli/
-│   ├── __init__.py, cli.py, logger.py
-│   ├── analyzers/analyzer.py
-│   ├── factories/transformers.py
-│   ├── decorators/tools.py
-│   └── pipeline/processor.py
-├── tests/ (фабрики, декораторы, анализатор, конвейер, ошибки)
-└── .github/workflows/tests.yml
+├── .github/
+│   └── workflows/
+│       └── tests.yml
+├── data/
+│   ├── input.json
+│   ├── input.txt
+│   └── values.txt
+├── examples/
+│   └── demo_usage.sh
+├── src/
+│   └── statscli/
+│       ├── analyzers/
+│       │   ├── __init__.py
+│       │   └── analyzer.py
+│       ├── decorators/
+│       │   ├── __init__.py
+│       │   └── tools.py
+│       ├── factories/
+│       │   ├── __init__.py
+│       │   └── transformers.py
+│       ├── pipeline/
+│       │   ├── __init__.py
+│       │   └── processor.py
+│       ├── __init__.py
+│       ├── cli.py
+│       └── logger.py
+├── tests/
+│   ├── __init__.py
+│   ├── test_analyzers.py
+│   ├── test_decorators.py
+│   ├── test_edge_cases.py
+│   ├── test_examples.py
+│   ├── test_factories.py
+│   └── test_pipeline.py
+├── .gitignore
+├── LICENSE
+├── README.md
+├── REPORT.md
+├── benchmark.py
+├── main.py
+├── pyproject.toml
+└── requirements.txt
 ```
 
 ### 3.2. Связь модулей с лабораторными
@@ -97,6 +127,10 @@ stats-cli/
 
 ### 4.1. Сводка
 
+| Всего | Прошли | Не прошли | Покрытие |
+|---:|---:|---:|---:|
+| 53 | 53 | 0 | 100% |
+
 На Linux с Python 3.12.16 выполнены 53 проверки. Все прошли.
 
 ### 4.2. Вывод pytest
@@ -130,6 +164,16 @@ TOTAL                                      242      0   100%
 
 ### 4.4. Область проверок
 
+| Модуль | Проверки | Что проверяется |
+|---|---:|---|
+| test_factories | 12 | Диапазон, порог, нормализация |
+| test_decorators | 4 | Метаданные функций, число вызовов |
+| test_analyzers | 10 | Загрузка, индексы, расчёт статистики |
+| test_pipeline | 2 | Шаги, история, сохранность исходных чисел |
+| test_edge_cases | 22 | Ошибки, пустые данные и работа с файлами |
+| test_examples | 3 | Команды из задания |
+| Всего | 53 | |
+
 Проверены независимость замыканий, порядок операций, декораторы, конструкторы, статистика, запись файлов и уровни журнала. Отдельные тесты моделируют пустой ввод, неверный формат, отсутствие файла, невозможность записи и попытку перезаписать вход. На пустом наборе среднее равно null, деление на ноль исключено. Использованы фикстуры, параметризация и pytest.raises.
 
 В пакете не осталось непройденных исполняемых строк. Измерение не включает main.py и benchmark.py и не гарантирует проверку всех комбинаций аргументов.
@@ -156,6 +200,13 @@ TOTAL                                      242      0   100%
 
 ### 5.2. timeit
 
+Дополнительный замер на Linux через timeit. Каждая функция получила ряд из 10 000 чисел от 0 до 9999. В таблице приведена отдельная серия из 1000 вызовов.
+
+| Функция | 1000 вызовов, с | Один вызов, мс |
+|---|---:|---:|
+| Фильтр по модулю с порогом 5000 | 0,35966 | 0,35966 |
+| Нормализация minmax | 0,49979 | 0,49979 |
+
 Для каждого действия взято лучшее среднее из трёх серий по 5 запусков в памяти. Время чтения и записи файлов исключено.
 
 ```text
@@ -170,6 +221,12 @@ stats после        4.4374 мс
 
 ### 5.3. Сравнение режимов
 
+| Режим | Время одного вызова, с |
+|---|---:|
+| process | 0,0000243 |
+| analyze | 0,0045050 |
+| stats | 0,0044020 |
+
 Проще всего работает process, который копирует значения. Режимы stats и analyze выполняют одинаковые расчёты. В analyze дополнительно формируются список значений и история. Среди функций стандартной библиотеки в профиле выделяется mean. Она использует точное суммирование через _sum.
 
 ### 5.4. Оптимизация
@@ -178,7 +235,15 @@ stats после        4.4374 мс
 
 ## 6. Выводы
 
-Удалось разделить загрузку, фильтры и вычисления и проверить их независимо. Главная трудность возникала после фильтрации, когда в наборе не оставалось чисел. В этом случае программа выдаёт предупреждение и сохраняет корректный JSON.
+### 6.1. Что удалось
+
+Удалось разделить загрузку, фильтры и вычисления и проверить их независимо.
+
+### 6.2. Трудности
+
+Главная трудность возникала после фильтрации, когда в наборе не оставалось чисел. В этом случае программа выдаёт предупреждение и сохраняет корректный JSON.
+
+### 6.3. Что можно улучшить
 
 Ограничение текущей версии — весь набор хранится в памяти. Для больших файлов полезно добавить построчное чтение TXT и отдельный расчёт сводки без хранения всех чисел.
 
@@ -205,20 +270,31 @@ python main.py -i data/input.json -m stats --max-value 10 --normalize zscore
 [2026-12-20 14:29:53] [INFO] Готово. Результат: data/output.json
 ```
 
-## Приложение В. История разработки до оформления отчёта
+## Приложение В. История до обновления документации
 
 ```text
-14fbd9b chore: configure Python package and sample datasets
-bf0a3be feat: add numeric filters, decorators and reusable pipeline
-7177b8a feat: load TXT and JSON samples and calculate statistics
-92a8e99 feat: integrate analysis core
-ab1843d feat: add CLI, file validation and dual logging
-5fdc00a feat: integrate command line
-e961f2c test: cover calculations and error paths with pytest and CI
-2ea0ea0 test: integrate verification suite
-49ea208 perf: bypass empty pipelines and benchmark modes
-0d3363a docs: document usage, coverage and profiling results
-648f310 feat: implement Dataset, statistics and CLI examples for topic 3
-58653f9 fix: guard variance underflow and test invalid input paths
-564150e feat: integrate topic 3 calculator and regression checks
+* aeb0890 docs: add GitHub repository link
+* 5bb847f docs: use identical numbers in both input format examples
+* 03c3e6d docs: align examples and measured results with topic 3
+*   564150e feat: integrate topic 3 calculator and regression checks
+|\
+| * 58653f9 fix: guard variance underflow and test invalid input paths
+| * 648f310 feat: implement Dataset, statistics and CLI examples for topic 3
+|/
+* 0d3363a docs: document usage, coverage and profiling results
+* 49ea208 perf: bypass empty pipelines and benchmark modes
+*   2ea0ea0 test: integrate verification suite
+|\
+| * e961f2c test: cover calculations and error paths with pytest and CI
+|/
+*   5fdc00a feat: integrate command line
+|\
+| * ab1843d feat: add CLI, file validation and dual logging
+|/
+*   92a8e99 feat: integrate analysis core
+|\
+| * 7177b8a feat: load TXT and JSON samples and calculate statistics
+| * bf0a3be feat: add numeric filters, decorators and reusable pipeline
+|/
+* 14fbd9b chore: configure Python package and sample datasets
 ```
