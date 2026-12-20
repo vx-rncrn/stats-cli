@@ -105,3 +105,18 @@ def test_hardlink(folder):
     (folder / "out").hardlink_to(source)
     assert main(["-i", "in.txt", "-o", "out", "-m", "stats"]) == 2
     assert source.read_text() == "12"
+
+
+def test_failed_parse_keeps_output(folder):
+    source = folder / "in.json"
+    target = folder / "out.json"
+    source.write_text("[1,", encoding="utf-8")
+    target.write_text("42", encoding="utf-8")
+    assert main(["-i", str(source), "-o", str(target), "-m", "stats"]) == 3
+    assert target.read_text() == "42"
+
+
+def test_invalid_cli_choice():
+    with pytest.raises(SystemExit) as exc:
+        main(["-i", "a.txt", "-m", "wrong"])
+    assert exc.value.code == 2

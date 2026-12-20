@@ -76,6 +76,8 @@ class Dataset:
         low = min(self, default=None)
         high = max(self, default=None)
         variance = pvariance(self) if self else None
+        if variance == 0 and low != high:
+            raise ValueError("Дисперсия слишком мала для float")
         summary = {
             "count": len(self),
             "minimum": low,

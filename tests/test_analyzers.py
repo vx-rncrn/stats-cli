@@ -58,3 +58,8 @@ def test_file_as_string(tmp_path):
     path = tmp_path / "числа.txt"
     path.write_text("-1.5\n2e1", encoding="utf-8-sig")
     assert list(Dataset.from_file(str(path))) == [-1.5, 20]
+
+
+def test_variance_underflow():
+    with pytest.raises(ValueError):
+        Dataset([0, 1e-200]).result("stats")
